@@ -67,11 +67,20 @@ public class IslException extends Exception {
 }
 ```
 
-### D. Pemisahan Layer (`Main` → `Service` → `Repository` → `Model`)
+### D. Enkapsulasi (`private`, `protected`, & Getter/Method Terkontrol)
+- Pada `Pengguna` (abstract class), atribut `id`, `nama`, dan `password` menggunakan **`protected`** agar hanya bisa diakses oleh class itu sendiri dan turunannya (`Panitia`, `PerwakilanRombel`).
+- Pada `CabangLomba` dan `Pendaftaran`, atribut sensitif seperti `kuota` dan `statusBayar` dibuat **`private`**, lalu hanya bisa diubah melalui method terkontrol (`kurangiKuota()`, `verifikasi(...)`).
+
+### E. Pemisahan Layer (`Main` → `Service` → `Repository` → `Model`)
 - `Main.java` & `util/` (`MenuView`, `DataSeeder`) → Tampilan CLI & data awal.
 - `service/PendaftaranService.java` → Aturan bisnis (validasi rombel, rollback kuota, hitung kas).
 - `repository/PendaftaranRepository.java` → Penyimpanan data in-memory (`LinkedHashMap`).
 - `model/` → Representasi data (`CabangLomba`, `Pendaftaran`, `Pengguna`).
+
+### F. Alur Paket Bundling (Rp250.000)
+Saat user memilih **2. Paket Bundling Rombel** di Menu 2:
+1. Di `Main.isiPilihanLomba(...)`, karena `isBundling == true`, program otomatis me-loop semua 7 `CabangLomba` dan memanggil `pendaftaran.tambahLomba(l)` — sehingga **kuota ketujuh lomba berkurang 1**.
+2. Di `Pendaftaran.hitungTotalBiaya()`, karena `paketBundling == true`, method langsung mengembalikan `HARGA_PAKET_BUNDLING` (`250_000`), bukan menjumlahkan tarif satuan ketujuh lomba.
 
 ---
 

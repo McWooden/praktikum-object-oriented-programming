@@ -109,18 +109,31 @@ public class Main {
         }
     }
 
+    private static String bacaTeksWajib(String prompt) {
+        while (true) {
+            IO.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (!input.isBlank()) return input;
+            IO.println("[Peringatan] Input tidak boleh kosong, silakan ulangi.");
+        }
+    }
+
+    private static String bacaAngkaWajib(String prompt) {
+        while (true) {
+            IO.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (input.matches("\\d+")) return input;
+            IO.println("[Peringatan] Masukkan angka saja, silakan ulangi.");
+        }
+    }
+
     private static PerwakilanRombel bacaProfilPerwakilan() {
-        IO.print("Nama Ketua Tim            : ");
-        String namaKetua = scanner.nextLine().trim();
-        IO.print("Angkatan (contoh: 2025)   : ");
-        String angkatan = scanner.nextLine().trim();
-        IO.print("Rombel (contoh: Rombel 1) : ");
-        String rombel = scanner.nextLine().trim();
-        String asalRombel = angkatan + " - " + rombel;
-        IO.print("Nama Tim                  : ");
-        String namaTim = scanner.nextLine().trim();
-        IO.print("Kontak (WA)               : ");
-        String kontak = scanner.nextLine().trim();
+        String namaKetua = bacaTeksWajib("Nama Ketua Tim            : ");
+        String angkatan = bacaAngkaWajib("Angkatan (angka, cth 2025): ");
+        String rombel = bacaAngkaWajib("Rombel (angka, cth 1)     : ");
+        String asalRombel = angkatan + " - Rombel " + rombel;
+        String namaTim = bacaTeksWajib("Nama Tim                  : ");
+        String kontak = bacaTeksWajib("Kontak (WA)               : ");
         String regId = String.format("REG-%03d", regCounter);
         return new PerwakilanRombel("P-" + regId, namaKetua, "123", asalRombel, namaTim, kontak);
     }
@@ -129,8 +142,13 @@ public class Main {
         IO.println("\nPilih Skema Pendaftaran:");
         IO.println("1. Cabang Lomba Satuan");
         IO.println("2. Paket Bundling Rombel (Rp250.000 - Semua Lomba)");
-        IO.print("Pilihan (1/2): ");
-        return "2".equals(scanner.nextLine().trim());
+        while (true) {
+            IO.print("Pilihan (1/2): ");
+            String pilihan = scanner.nextLine().trim();
+            if ("1".equals(pilihan)) return false;
+            if ("2".equals(pilihan)) return true;
+            IO.println("[Peringatan] Pilihan tidak valid! Masukkan 1 atau 2.");
+        }
     }
 
     private static void isiPilihanLomba(Pendaftaran pendaftaran, boolean isBundling)
@@ -144,8 +162,7 @@ public class Main {
         }
 
         lihatDaftarLomba();
-        boolean tambahLagi = true;
-        while (tambahLagi) {
+        while (true) {
             IO.print("Masukkan ID Lomba yang dipilih (contoh: L01): ");
             String idLomba = scanner.nextLine().trim();
             try {
@@ -159,8 +176,18 @@ public class Main {
             } catch (IslException e) {
                 IO.println("[Gagal] " + e.getMessage());
             }
-            IO.print("Tambah cabang lomba lain? (y/n): ");
-            tambahLagi = "y".equalsIgnoreCase(scanner.nextLine().trim());
+
+            if (pendaftaran.getDaftarLombaDipilih().isEmpty()) {
+                IO.println("[Peringatan] Minimal pilih 1 cabang lomba terlebih dahulu.");
+                continue;
+            }
+            while (true) {
+                IO.print("Tambah cabang lomba lain? (y/n): ");
+                String lanjut = scanner.nextLine().trim();
+                if ("y".equalsIgnoreCase(lanjut)) break;
+                if ("n".equalsIgnoreCase(lanjut)) return;
+                IO.println("[Peringatan] Ketik y atau n.");
+            }
         }
     }
 
@@ -169,12 +196,21 @@ public class Main {
         IO.println("Metode Pembayaran:");
         IO.println("1. Transfer DANA (085809128734 a.n. Nabila)");
         IO.println("2. Tunai / Cash (Panitia: Fauzan)");
-        IO.print("Pilih metode (1/2): ");
-        String pilBayar = scanner.nextLine().trim();
 
-        Pembayaran metode = "1".equals(pilBayar) ? new BayarDana() : new BayarTunai();
-        IO.print("Masukkan Nomor Referensi / Bukti Bayar: ");
-        String bukti = scanner.nextLine().trim();
+        Pembayaran metode;
+        while (true) {
+            IO.print("Pilih metode (1/2): ");
+            String pilBayar = scanner.nextLine().trim();
+            if ("1".equals(pilBayar)) {
+                metode = new BayarDana();
+                break;
+            } else if ("2".equals(pilBayar)) {
+                metode = new BayarTunai();
+                break;
+            }
+            IO.println("[Peringatan] Metode tidak valid! Pilih 1 (DANA) atau 2 (Tunai).");
+        }
+        String bukti = bacaTeksWajib("Masukkan Nomor Referensi / Bukti Bayar: ");
 
         if (service.daftarkanPeserta(pendaftaran, metode, bukti)) {
             regCounter++;
@@ -208,8 +244,19 @@ public class Main {
         try {
             IO.print("\nMasukkan ID Registrasi yang diverifikasi (contoh: REG-001): ");
             String id = scanner.nextLine().trim();
-            IO.print("Setujui pembayaran menjadi LUNAS? (y/n): ");
-            boolean setuju = "y".equalsIgnoreCase(scanner.nextLine().trim());
+            boolean setuju;
+            while (true) {
+                IO.print("Setujui pembayaran menjadi LUNAS? (y/n): ");
+                String jawab = scanner.nextLine().trim();
+                if ("y".equalsIgnoreCase(jawab)) {
+                    setuju = true;
+                    break;
+                } else if ("n".equalsIgnoreCase(jawab)) {
+                    setuju = false;
+                    break;
+                }
+                IO.println("[Peringatan] Pilihan tidak valid! Ketik y atau n.");
+            }
 
             service.verifikasiPembayaran(id, setuju);
             IO.println("[Sukses] Status registrasi " + id + " diperbarui!");
