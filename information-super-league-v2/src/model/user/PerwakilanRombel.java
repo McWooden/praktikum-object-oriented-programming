@@ -21,9 +21,9 @@ public class PerwakilanRombel extends Pengguna {
 
     @Override
     public void displayInfo() {
-        System.out.println("ID Peserta  : " + getId());
-        System.out.println("Nama Tim    : " + namaTim + " (Ketua: " + getNama() + ")");
-        System.out.println("Asal Rombel : " + namaRombel);
-        System.out.println("Kontak      : " + kontak);
+        IO.println("ID Peserta  : " + getId());
+        IO.println("Nama Tim    : " + namaTim + " (Ketua: " + getNama() + ")");
+        IO.println("Asal Rombel : " + namaRombel);
+        IO.println("Kontak      : " + kontak);
     }
 }

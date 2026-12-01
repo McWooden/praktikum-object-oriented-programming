@@ -92,16 +92,16 @@ public class Pendaftaran {
     public String getTanggalDaftar() { return tanggalDaftar; }
 
     public void displayTransaksi() {
-        System.out.println("ID Registrasi  : " + idPendaftaran + " | Tanggal: " + tanggalDaftar);
-        System.out.println("Skema          : " + (paketBundling ? "Paket Bundling Rombel (Rp250.000)" : "Cabang Lomba Satuan"));
-        System.out.printf("Total Biaya    : Rp%,d%n", hitungTotalBiaya());
-        System.out.println("Metode & Bukti : " + metodeBayar + " [Ref: " + buktiBayar + "]");
-        System.out.println("Status Bayar   : " + statusBayar);
+        IO.println("ID Registrasi  : " + idPendaftaran + " | Tanggal: " + tanggalDaftar);
+        IO.println("Skema          : " + (paketBundling ? "Paket Bundling Rombel (Rp250.000)" : "Cabang Lomba Satuan"));
+        IO.print(String.format("Total Biaya    : Rp%,d%n", hitungTotalBiaya()));
+        IO.println("Metode & Bukti : " + metodeBayar + " [Ref: " + buktiBayar + "]");
+        IO.println("Status Bayar   : " + statusBayar);
         String cabangStr = daftarLombaDipilih.stream()
                 .map(CabangLomba::getNamaLomba)
                 .collect(Collectors.joining(", "));
-        System.out.println("Cabang Diikuti : " + cabangStr);
+        IO.println("Cabang Diikuti : " + cabangStr);
         peserta.displayInfo();
-        System.out.println("--------------------------------------------------");
+        IO.println("--------------------------------------------------");
     }
 }

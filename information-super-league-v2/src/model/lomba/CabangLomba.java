@@ -61,8 +61,8 @@ public class CabangLomba {
     }
 
     public void displayInfo() {
-        System.out.printf("[%s] %-32s | Tarif: Rp%,d | Sisa Kuota: %d%n",
-                idLomba, namaLomba, biaya, kuota);
+        IO.print(String.format("[%s] %-32s | Tarif: Rp%,d | Sisa Kuota: %d%n",
+                idLomba, namaLomba, biaya, kuota));
     }
 
     @Override

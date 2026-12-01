@@ -12,6 +12,6 @@ public class Panitia extends Pengguna {
 
     @Override
     public void displayInfo() {
-        System.out.println("Panitia     : " + getNama() + " (Divisi " + divisi + ")");
+        IO.println("Panitia     : " + getNama() + " (Divisi " + divisi + ")");
     }
 }
