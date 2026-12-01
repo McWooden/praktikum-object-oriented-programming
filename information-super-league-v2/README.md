@@ -35,21 +35,22 @@ Project ini sudah memanfaatkan fitur modern **Java 25 (JEP 512)**:
 `Pengguna` menjadi kelas induk abstrak yang menyimpan atribut dasar (`id`, `nama`, `password`) dan method abstrak `displayInfo()`.
 ```java
 public abstract class Pengguna {
-    protected String id;
-    protected String nama;
-    protected String password;
+    private String id;
+    private String nama;
+    private String password;
 
     public abstract void displayInfo();
 }
 ```
-- `Panitia extends Pengguna` — menambahkan `jabatan` dan method `login(...)`.
-- `PerwakilanRombel extends Pengguna` — menambahkan `namaRombel`, `namaTim`, dan `kontak`.
+Turunan (*inheritance*) dari `Pengguna`:
+- **`Panitia extends Pengguna`** — menambahkan `divisi` dan me-override `displayInfo()`, serta mewarisi `login(...)` dari `Pengguna`.
+- **`PerwakilanRombel extends Pengguna`** — menambahkan `namaRombel`, `namaTim`, `kontak`, dan me-override `displayInfo()`.
 
 ### B. Interface (`Pembayaran`) & Polymorphism (`BayarDana`, `BayarTunai`)
 `Pembayaran` adalah kontrak untuk metode pembayaran.
 ```java
 public interface Pembayaran {
-    boolean prosesBayar(int jumlah);
+    boolean prosesBayar(int nominal);
     String getNamaMetode();
 }
 ```
@@ -67,9 +68,9 @@ public class IslException extends Exception {
 }
 ```
 
-### D. Enkapsulasi (`private`, `protected`, & Getter/Method Terkontrol)
-- Pada `Pengguna` (abstract class), atribut `id`, `nama`, dan `password` menggunakan **`protected`** agar hanya bisa diakses oleh class itu sendiri dan turunannya (`Panitia`, `PerwakilanRombel`).
-- Pada `CabangLomba` dan `Pendaftaran`, atribut sensitif seperti `kuota` dan `statusBayar` dibuat **`private`**, lalu hanya bisa diubah melalui method terkontrol (`kurangiKuota()`, `verifikasi(...)`).
+### D. Enkapsulasi (`private`, Getter, & Method Terkontrol)
+- Pada `Pengguna`, `CabangLomba`, dan `Pendaftaran`, semua atribut penting dibuat **`private`** (misalnya `id`, `nama`, `password`, `kuota`, `statusBayar`) agar tidak bisa diubah sembarangan dari luar.
+- Akses baca dilakukan lewat *getter* (`getId()`, `getNama()`, `getKuota()`), sedangkan perubahan status/kuota hanya lewat method terkontrol (`kurangiKuota()`, `pulihkanKuota()`, `verifikasi(...)`).
 
 ### E. Pemisahan Layer (`Main` → `Service` → `Repository` → `Model`)
 - `Main.java` & `util/` (`MenuView`, `DataSeeder`) → Tampilan CLI & data awal.
@@ -84,7 +85,28 @@ Saat user memilih **2. Paket Bundling Rombel** di Menu 2:
 
 ---
 
-## 4. Alur Enak Saat Presentasi
+## 4. Daftar Lengkap Class, Atribut, & Tipe Data
+
+| Package | Class / Interface | Relasi / Jenis | Atribut & Tipe Data |
+| :--- | :--- | :--- | :--- |
+| `model.user` | `Pengguna` | `abstract class` | `private String id`, `private String nama`, `private String password` |
+| `model.user` | `Panitia` | `extends Pengguna` | `private String divisi` |
+| `model.user` | `PerwakilanRombel` | `extends Pengguna` | `private String namaRombel`, `private String namaTim`, `private String kontak` |
+| `model.lomba` | `CabangLomba` | `class` | `private final String idLomba`, `private final String namaLomba`, `private final int biaya`, `private int kuota` |
+| `model.transaksi` | `Pendaftaran` | `class` | `public static final int HARGA_PAKET_BUNDLING`, `private final String idPendaftaran`, `private final PerwakilanRombel peserta`, `private final Set<CabangLomba> daftarLombaDipilih`, `private final boolean paketBundling`, `private String metodeBayar`, `private String buktiBayar`, `private String statusBayar`, `private final String tanggalDaftar` |
+| `payment` | `Pembayaran` | `interface` | *(hanya kontrak method: `prosesBayar(int)`, `getNamaMetode()`)* |
+| `payment` | `BayarDana` | `implements Pembayaran` | `private String nomorTujuan`, `private String atasNama` |
+| `payment` | `BayarTunai` | `implements Pembayaran` | `private String penerima` |
+| `service` | `PendaftaranService` | `class` | `private final PendaftaranRepository repository` |
+| `repository` | `PendaftaranRepository` | `class` | `private final Map<String, Pendaftaran> penyimpanan` |
+| `exception` | `IslException` | `extends Exception` | `private static final long serialVersionUID` |
+| `util` | `MenuView` | `class` (helper) | *(stateless: hanya method `static tampilkanMenu(long)`)* |
+| `util` | `DataSeeder` | `class` (helper) | *(stateless: hanya method `static inisialisasi(...)`)* |
+| *(default)* | `Main` | `class` (entry point) | `private static final ArrayList<CabangLomba> daftarLomba`, `private static final PendaftaranRepository repository`, `private static final PendaftaranService service`, `private static final Scanner scanner`, `private static int regCounter` |
+
+---
+
+## 5. Alur Enak Saat Presentasi
 Kamu bisa menjelaskan dengan urutan **dari gambaran besar ke detail kode**:
 
 1. **Buka dengan Cerita Masalah & Java 25 (30 detik)**
