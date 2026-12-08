@@ -14,8 +14,11 @@ import util.MenuView;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.TreeMap;
 
 public class Main {
 
@@ -92,27 +95,46 @@ public class Main {
         IO.println("Cukup Rp250.000 aja—lebih hemat, tinggal gas!");
     }
 
+    private static class BatalPendaftaranException extends RuntimeException {}
+
     private static void daftarkanTimRombel() {
         IO.println("\n--- [PENDAFTARAN TIM PERWAKILAN ROMBEL] ---");
+        IO.println("(Ketik 'exit' kapan saja untuk membatalkan pendaftaran)");
+        Pendaftaran pendaftaran = null;
         try {
             PerwakilanRombel peserta = bacaProfilPerwakilan();
             String regId = String.format("REG-%03d", regCounter);
             String tanggal = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
             boolean isBundling = pilihSkemaBundling();
-            Pendaftaran pendaftaran = new Pendaftaran(regId, peserta, isBundling, tanggal);
+            pendaftaran = new Pendaftaran(regId, peserta, isBundling, tanggal);
 
             isiPilihanLomba(pendaftaran, isBundling);
             prosesPembayaranDanSimpan(pendaftaran);
+        } catch (BatalPendaftaranException e) {
+            if (pendaftaran != null) {
+                for (CabangLomba l : pendaftaran.getDaftarLombaDipilih()) {
+                    l.pulihkanKuota();
+                }
+            }
+            IO.println("\n[Batal] Proses pendaftaran tim dibatalkan.");
         } catch (IslException | IllegalArgumentException e) {
             IO.println("\n[Gagal] " + e.getMessage());
         }
     }
 
+    private static String bacaInputDenganExit(String prompt) {
+        IO.print(prompt);
+        String input = scanner.nextLine().trim();
+        if ("exit".equalsIgnoreCase(input)) {
+            throw new BatalPendaftaranException();
+        }
+        return input;
+    }
+
     private static String bacaTeksWajib(String prompt) {
         while (true) {
-            IO.print(prompt);
-            String input = scanner.nextLine().trim();
+            String input = bacaInputDenganExit(prompt);
             if (!input.isBlank()) return input;
             IO.println("[Peringatan] Input tidak boleh kosong, silakan ulangi.");
         }
@@ -120,22 +142,89 @@ public class Main {
 
     private static String bacaAngkaWajib(String prompt) {
         while (true) {
-            IO.print(prompt);
-            String input = scanner.nextLine().trim();
+            String input = bacaInputDenganExit(prompt);
             if (input.matches("\\d+")) return input;
             IO.println("[Peringatan] Masukkan angka saja, silakan ulangi.");
         }
     }
 
-    private static PerwakilanRombel bacaProfilPerwakilan() {
-        String namaKetua = bacaTeksWajib("Nama Ketua Tim            : ");
+    private static PerwakilanRombel bacaProfilPerwakilan() throws IslException {
+        tampilkanTabelRombelTerdaftar();
         String angkatan = bacaAngkaWajib("Angkatan (angka, cth 2025): ");
         String rombel = bacaAngkaWajib("Rombel (angka, cth 1)     : ");
         String asalRombel = angkatan + " - Rombel " + rombel;
+
+        boolean semuaLombaSudahLunas = daftarLomba.stream()
+                .allMatch(l -> repository.sudahTerdaftarLunasPadaLomba(asalRombel, l.getIdLomba()));
+        if (!daftarLomba.isEmpty() && semuaLombaSudahLunas) {
+            throw new IslException("Rombel '" + asalRombel + "' sudah LUNAS di semua cabang lomba.");
+        }
+
+        String namaKetua = bacaTeksWajib("Nama Ketua Tim            : ");
         String namaTim = bacaTeksWajib("Nama Tim                  : ");
         String kontak = bacaTeksWajib("Kontak (WA)               : ");
         String regId = String.format("REG-%03d", regCounter);
         return new PerwakilanRombel("P-" + regId, namaKetua, "123", asalRombel, namaTim, kontak);
+    }
+
+    private static void tampilkanTabelRombelTerdaftar() {
+        Map<String, Map<String, Integer>> rombelTerdaftar = new TreeMap<>();
+        for (Pendaftaran p : service.getSemuaPendaftaran()) {
+            if ("DITOLAK".equals(p.getStatusBayar())) {
+                continue;
+            }
+            String kodeStatus = "LUNAS".equals(p.getStatusBayar()) ? "L" : "P";
+            Map<String, Integer> lombaCounts = rombelTerdaftar.computeIfAbsent(
+                    p.getPeserta().getNamaRombel(), k -> new LinkedHashMap<>());
+            for (CabangLomba l : p.getDaftarLombaDipilih()) {
+                String kataPertama = l.getNamaLomba().trim().split("\\s+")[0];
+                String kunci = l.getIdLomba() + " " + kataPertama + "|" + kodeStatus;
+                lombaCounts.merge(kunci, 1, Integer::sum);
+            }
+        }
+
+        if (rombelTerdaftar.isEmpty()) {
+            return;
+        }
+
+        int lebarLomba = 40;
+        List<String[]> baris = new ArrayList<>();
+        String angkatanSebelumnya = "";
+        for (Map.Entry<String, Map<String, Integer>> entry : rombelTerdaftar.entrySet()) {
+            String namaRombel = entry.getKey();
+            String label = namaRombel;
+            String[] bagian = namaRombel.split("(?i)\\s*-\\s*ROMBEL\\s*", 2);
+            if (bagian.length == 2) {
+                String angkatan = bagian[0].trim();
+                String nomorRombel = bagian[1].trim();
+                if (angkatan.equals(angkatanSebelumnya)) {
+                    label = " ".repeat(angkatan.length() + 10) + nomorRombel;
+                } else {
+                    angkatanSebelumnya = angkatan;
+                }
+            } else {
+                angkatanSebelumnya = "";
+            }
+            List<String> itemLomba = new ArrayList<>();
+            for (Map.Entry<String, Integer> lc : entry.getValue().entrySet()) {
+                String[] parts = lc.getKey().split("\\|", 2);
+                String jumlah = lc.getValue() > 1 ? " x" + lc.getValue() : "";
+                itemLomba.add(parts[0] + "[" + parts[1] + jumlah + "]");
+            }
+            String daftarId = String.join(", ", itemLomba);
+            lebarLomba = Math.max(lebarLomba, daftarId.length());
+            baris.add(new String[]{label, daftarId});
+        }
+
+        String garis = "+--------------------+" + "-".repeat(lebarLomba + 2) + "+";
+        IO.println("\n" + garis);
+        IO.print(String.format("| %-18s | %-" + lebarLomba + "s |%n", "Rombel Terdaftar", "Lomba yang Sudah Diikuti"));
+        IO.println(garis);
+        for (String[] b : baris) {
+            IO.print(String.format("| %-18s | %-" + lebarLomba + "s |%n", b[0], b[1]));
+        }
+        IO.println(garis);
+        IO.println("*Catatan: [L] Lunas (terkunci), [P] Pending (jika 1 LUNAS, pending lain terhapus).");
     }
 
     private static boolean pilihSkemaBundling() {
@@ -143,8 +232,7 @@ public class Main {
         IO.println("1. Cabang Lomba Satuan");
         IO.println("2. Paket Bundling Rombel (Rp250.000 - Semua Lomba)");
         while (true) {
-            IO.print("Pilihan (1/2): ");
-            String pilihan = scanner.nextLine().trim();
+            String pilihan = bacaInputDenganExit("Pilihan (1/2): ");
             if ("1".equals(pilihan)) return false;
             if ("2".equals(pilihan)) return true;
             IO.println("[Peringatan] Pilihan tidak valid! Masukkan 1 atau 2.");
@@ -163,8 +251,7 @@ public class Main {
 
         lihatDaftarLomba();
         while (true) {
-            IO.print("Masukkan ID Lomba yang dipilih (contoh: L01): ");
-            String idLomba = scanner.nextLine().trim();
+            String idLomba = bacaInputDenganExit("Masukkan ID Lomba yang dipilih (contoh: L01): ");
             try {
                 CabangLomba lomba = cariLombaById(idLomba);
                 boolean ditambahkan = pendaftaran.tambahLomba(lomba);
@@ -182,8 +269,7 @@ public class Main {
                 continue;
             }
             while (true) {
-                IO.print("Tambah cabang lomba lain? (y/n): ");
-                String lanjut = scanner.nextLine().trim();
+                String lanjut = bacaInputDenganExit("Tambah cabang lomba lain? (y/n): ");
                 if ("y".equalsIgnoreCase(lanjut)) break;
                 if ("n".equalsIgnoreCase(lanjut)) return;
                 IO.println("[Peringatan] Ketik y atau n.");
@@ -199,8 +285,7 @@ public class Main {
 
         Pembayaran metode;
         while (true) {
-            IO.print("Pilih metode (1/2): ");
-            String pilBayar = scanner.nextLine().trim();
+            String pilBayar = bacaInputDenganExit("Pilih metode (1/2): ");
             if ("1".equals(pilBayar)) {
                 metode = new BayarDana();
                 break;

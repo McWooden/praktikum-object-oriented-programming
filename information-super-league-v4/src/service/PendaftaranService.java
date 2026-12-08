@@ -56,8 +56,30 @@ public class PendaftaranService {
     private void validasiKeunikanRombel(Pendaftaran pendaftaran) throws IslException {
         String rombel = pendaftaran.getPeserta().getNamaRombel();
         for (CabangLomba lomba : pendaftaran.getDaftarLombaDipilih()) {
-            if (repository.sudahTerdaftarRombelPadaLomba(rombel, lomba.getIdLomba())) {
-                throw new IslException("Rombel '" + rombel + "' sudah terdaftar pada lomba '" + lomba.getNamaLomba() + "'.");
+            if (repository.sudahTerdaftarLunasPadaLomba(rombel, lomba.getIdLomba())) {
+                throw new IslException("Rombel '" + rombel + "' sudah LUNAS pada lomba '" + lomba.getNamaLomba() + "'.");
+            }
+        }
+    }
+
+    private void hapusPendingRombelLainnya(Pendaftaran lunas) {
+        String rombel = lunas.getPeserta().getNamaRombel();
+        for (Pendaftaran lain : repository.semua()) {
+            if (lain.getIdPendaftaran().equalsIgnoreCase(lunas.getIdPendaftaran())) {
+                continue;
+            }
+            if (!"PENDING".equals(lain.getStatusBayar())) {
+                continue;
+            }
+            if (!lain.getPeserta().getNamaRombel().equalsIgnoreCase(rombel)) {
+                continue;
+            }
+            boolean bentrok = lain.getDaftarLombaDipilih().stream().anyMatch(lLain ->
+                    lunas.getDaftarLombaDipilih().stream()
+                            .anyMatch(lLunas -> lLunas.getIdLomba().equalsIgnoreCase(lLain.getIdLomba())));
+            if (bentrok) {
+                pulihkanKuotaLomba(lain);
+                repository.hapus(lain.getIdPendaftaran());
             }
         }
     }
@@ -76,7 +98,9 @@ public class PendaftaranService {
         Pendaftaran p = repository.ambil(idPendaftaran);
         String statusSebelum = p.getStatusBayar();
         p.verifikasi(setuju);
-        if (!setuju && !"DITOLAK".equals(statusSebelum)) {
+        if (setuju) {
+            hapusPendingRombelLainnya(p);
+        } else if (!"DITOLAK".equals(statusSebelum)) {
             pulihkanKuotaLomba(p);
         }
     }

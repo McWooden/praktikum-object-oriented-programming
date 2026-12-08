@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alur Sistem — Information Super League v4</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .diagram-wrap {
+      width: 100%;
+      max-width: 1180px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .node-sub {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    .edge-label {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 1160 500" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.14" />
+        </filter>
+
+        <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+        </marker>
+
+        <marker id="arrow-tomato" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="tomato" />
+        </marker>
+
+        <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#00c853" />
+        </marker>
+      </defs>
+
+      <!-- ================= TOP PIPELINE (PENDAFTARAN) ================= -->
+
+      <!-- 1. DataSeeder & Main -->
+      <g filter="url(#shadow)">
+        <rect x="24" y="36" width="180" height="72" rx="14" fill="#e2e8f0" />
+        <text x="114" y="66" text-anchor="middle" fill="#0f172a" class="node-title">DataSeeder &amp; Main</text>
+        <text x="114" y="85" text-anchor="middle" fill="#334155" class="node-sub">7 Lomba + Data Awal</text>
+      </g>
+
+      <!-- 2. MenuView (CLI 0-5) -->
+      <g filter="url(#shadow)">
+        <rect x="242" y="36" width="180" height="72" rx="14" fill="royalblue" />
+        <text x="332" y="66" text-anchor="middle" fill="#ffffff" class="node-title">MenuView (0–5)</text>
+        <text x="332" y="85" text-anchor="middle" fill="#e0e7ff" class="node-sub">Menu + Antrean Pending</text>
+      </g>
+
+      <!-- 3. Tabel & Input Rombel -->
+      <g filter="url(#shadow)">
+        <rect x="460" y="36" width="205" height="72" rx="14" fill="royalblue" />
+        <text x="562.5" y="66" text-anchor="middle" fill="#ffffff" class="node-title">Tabel &amp; Input Rombel</text>
+        <text x="562.5" y="85" text-anchor="middle" fill="#e0e7ff" class="node-sub">Rombel dulu | 'exit' batal</text>
+      </g>
+
+      <!-- 4. Pilih Lomba / Bundling -->
+      <g filter="url(#shadow)">
+        <rect x="703" y="36" width="195" height="72" rx="14" fill="darkorange" />
+        <text x="800.5" y="66" text-anchor="middle" fill="#ffffff" class="node-title">Pilih Lomba / Bundling</text>
+        <text x="800.5" y="85" text-anchor="middle" fill="#fff7ed" class="node-sub">Satuan vs Rp250rb</text>
+      </g>
+
+      <!-- 5. PendaftaranService -->
+      <g filter="url(#shadow)">
+        <rect x="936" y="36" width="200" height="72" rx="14" fill="royalblue" />
+        <text x="1036" y="66" text-anchor="middle" fill="#ffffff" class="node-title">PendaftaranService</text>
+        <text x="1036" y="85" text-anchor="middle" fill="#e0e7ff" class="node-sub">Cek LUNAS + Bayar</text>
+      </g>
+
+      <!-- ================= MIDDLE LAYER (STATE & ROLLBACK) ================= -->
+
+      <!-- 6. IslException & Rollback -->
+      <g filter="url(#shadow)">
+        <rect x="460" y="198" width="245" height="74" rx="14" fill="tomato" />
+        <text x="582.5" y="229" text-anchor="middle" fill="#ffffff" class="node-title">IslException &amp; Rollback</text>
+        <text x="582.5" y="248" text-anchor="middle" fill="#fee2e2" class="node-sub">Gagal / Batal → pulihkanKuota()</text>
+      </g>
+
+      <!-- 7. PendaftaranRepository -->
+      <g filter="url(#shadow)">
+        <rect x="910" y="198" width="226" height="74" rx="14" fill="springgreen" />
+        <text x="1023" y="229" text-anchor="middle" fill="#064e3b" class="node-title">PendaftaranRepository</text>
+        <text x="1023" y="248" text-anchor="middle" fill="#065f46" class="node-sub">LinkedHashMap (PENDING)</text>
+      </g>
+
+      <!-- ================= BOTTOM PIPELINE (VERIFIKASI & REKAP) ================= -->
+
+      <!-- 8. Login Panitia -->
+      <g filter="url(#shadow)">
+        <rect x="24" y="376" width="185" height="74" rx="14" fill="#e2e8f0" />
+        <text x="116.5" y="407" text-anchor="middle" fill="#0f172a" class="node-title">Login Panitia (Menu 3)</text>
+        <text x="116.5" y="426" text-anchor="middle" fill="#334155" class="node-sub">Auth: panitia123</text>
+      </g>
+
+      <!-- 9. Verifikasi Pembayaran -->
+      <g filter="url(#shadow)">
+        <rect x="256" y="376" width="225" height="74" rx="14" fill="darkorange" />
+        <text x="368.5" y="407" text-anchor="middle" fill="#ffffff" class="node-title">Verifikasi Pembayaran</text>
+        <text x="368.5" y="426" text-anchor="middle" fill="#fff7ed" class="node-sub">Setujui (y) / Tolak (n)</text>
+      </g>
+
+      <!-- 10. Status LUNAS -->
+      <g filter="url(#shadow)">
+        <rect x="528" y="376" width="240" height="74" rx="14" fill="springgreen" />
+        <text x="648" y="407" text-anchor="middle" fill="#064e3b" class="node-title">Status LUNAS</text>
+        <text x="648" y="426" text-anchor="middle" fill="#065f46" class="node-sub">Hapus PENDING Rombel Sama</text>
+      </g>
+
+      <!-- 11. Rekap & Total Kas -->
+      <g filter="url(#shadow)">
+        <rect x="816" y="376" width="320" height="74" rx="14" fill="darkorange" />
+        <text x="976" y="407" text-anchor="middle" fill="#ffffff" class="node-title">Rekap &amp; Kas (Menu 1, 4, 5)</text>
+        <text x="976" y="426" text-anchor="middle" fill="#fff7ed" class="node-sub">Peserta, Detail REG &amp; Kas</text>
+      </g>
+
+      <!-- ================= ARROWS ================= -->
+
+      <!-- Top horizontal arrows -->
+      <line x1="204" y1="72" x2="238" y2="72" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+      <line x1="422" y1="72" x2="456" y2="72" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+      <line x1="665" y1="72" x2="699" y2="72" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+      <line x1="898" y1="72" x2="932" y2="72" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+
+      <!-- Tabel & Input Rombel -> IslException (Semua Lunas) -->
+      <line x1="562.5" y1="108" x2="562.5" y2="194" stroke="tomato" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-tomato)" />
+      <text x="554" y="152" text-anchor="end" fill="tomato" class="edge-label">Semua LUNAS</text>
+
+      <!-- Pilih Lomba -> IslException (Kuota Habis) -->
+      <path d="M 760 108 L 760 156 L 615 156 L 615 194" fill="none" stroke="tomato" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-tomato)" />
+      <text x="692" y="148" text-anchor="middle" fill="tomato" class="edge-label">Kuota Habis</text>
+
+      <!-- Service -> Repository (Simpan PENDING) -->
+      <line x1="1036" y1="108" x2="1036" y2="194" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+
+      <!-- Service -> IslException (Sudah LUNAS / Bayar Gagal) -->
+      <path d="M 970 108 L 970 166 L 835 166 L 835 235 L 709 235" fill="none" stroke="tomato" stroke-width="2" marker-end="url(#arrow-tomato)" />
+
+      <!-- Repository -> Verifikasi Pembayaran (ambil(id), dashed green) -->
+      <path d="M 910 228 L 860 228 L 860 314 L 402 314 L 402 372" fill="none" stroke="#00c853" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrow-green)" />
+      <text x="720" y="305" text-anchor="middle" fill="#059669" class="edge-label">repository.ambil(id)</text>
+
+      <!-- Verifikasi Pembayaran -> IslException (DITOLAK, dashed tomato) -->
+      <path d="M 368.5 376 L 368.5 235 L 456 235" fill="none" stroke="tomato" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-tomato)" />
+      <text x="368.5" y="224" text-anchor="middle" fill="tomato" class="edge-label">DITOLAK (n)</text>
+
+      <!-- Status LUNAS -> Repository (Hapus PENDING lain rombel sama, dashed tomato) -->
+      <path d="M 648 376 L 648 342 L 995 342 L 995 276" fill="none" stroke="tomato" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-tomato)" />
+      <text x="822" y="334" text-anchor="middle" fill="tomato" class="edge-label">hapus PENDING lain + pulihkanKuota()</text>
+
+      <!-- Bottom horizontal arrows -->
+      <line x1="209" y1="413" x2="252" y2="413" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+      <line x1="481" y1="413" x2="524" y2="413" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+      <line x1="768" y1="413" x2="812" y2="413" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+    </svg>
+  </div>
+</body>
+</html>

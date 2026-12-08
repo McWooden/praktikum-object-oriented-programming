@@ -1,0 +1,1 @@
+javac -d /mnt/alterra/repos/praktikum-object-oriented-programming/information-super-league-v4/out $(find /mnt/alterra/repos/praktikum-object-oriented-programming/information-super-league-v4/src -name "*.java") && java -cp /mnt/alterra/repos/praktikum-object-oriented-programming/information-super-league-v4/out Main

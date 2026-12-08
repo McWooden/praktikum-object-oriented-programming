@@ -38,6 +38,7 @@ public class DataSeeder {
 
                 {"2024 - Rombel 1", "Bima", "Garuda FC", 0, false, true},
                 {"2025 - Rombel 1", "Raka", "Elang Futsal", 0, true, false},
+                {"2025 - Rombel 1", "Dimas", "Rajawali Futsal R1", 0, false, false},
 
                 {"2024 - Rombel 2", "Nadia", "Shuttlecock Terbang", 1, true, true},
                 {"2025 - Rombel 2", "Salsa", "Bulu Tangkis Santuy", 1, false, false},

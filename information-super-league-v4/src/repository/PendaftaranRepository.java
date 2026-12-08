@@ -34,16 +34,33 @@ public class PendaftaranRepository {
         return hasil;
     }
 
+    public void hapus(String id) {
+        if (id != null) {
+            penyimpanan.remove(normalisasiId(id));
+        }
+    }
+
     public List<Pendaftaran> semua() {
         return new ArrayList<>(penyimpanan.values());
     }
 
     public boolean sudahTerdaftarRombelPadaLomba(String namaRombel, String idLomba) {
+        return sudahTerdaftarRombelDenganStatus(namaRombel, idLomba, false);
+    }
+
+    public boolean sudahTerdaftarLunasPadaLomba(String namaRombel, String idLomba) {
+        return sudahTerdaftarRombelDenganStatus(namaRombel, idLomba, true);
+    }
+
+    private boolean sudahTerdaftarRombelDenganStatus(String namaRombel, String idLomba, boolean hanyaLunas) {
         if (namaRombel == null || idLomba == null) {
             return false;
         }
         for (Pendaftaran p : penyimpanan.values()) {
             if ("DITOLAK".equals(p.getStatusBayar())) {
+                continue;
+            }
+            if (hanyaLunas && !"LUNAS".equals(p.getStatusBayar())) {
                 continue;
             }
             if (p.getPeserta().getNamaRombel().equalsIgnoreCase(namaRombel)) {
