@@ -168,18 +168,17 @@ public class Main {
     }
 
     private static void tampilkanTabelRombelTerdaftar() {
-        Map<String, Map<String, Integer>> rombelTerdaftar = new TreeMap<>();
+        Map<String, List<String>> rombelTerdaftar = new TreeMap<>();
         for (Pendaftaran p : service.getSemuaPendaftaran()) {
             if ("DITOLAK".equals(p.getStatusBayar())) {
                 continue;
             }
-            String kodeStatus = "LUNAS".equals(p.getStatusBayar()) ? "L" : "P";
-            Map<String, Integer> lombaCounts = rombelTerdaftar.computeIfAbsent(
-                    p.getPeserta().getNamaRombel(), k -> new LinkedHashMap<>());
+            String kodeStatus = "LUNAS".equals(p.getStatusBayar()) ? "[L]" : "[P]";
+            List<String> daftarLombaRombel = rombelTerdaftar.computeIfAbsent(
+                    p.getPeserta().getNamaRombel(), k -> new ArrayList<>());
             for (CabangLomba l : p.getDaftarLombaDipilih()) {
                 String kataPertama = l.getNamaLomba().trim().split("\\s+")[0];
-                String kunci = l.getIdLomba() + " " + kataPertama + "|" + kodeStatus;
-                lombaCounts.merge(kunci, 1, Integer::sum);
+                daftarLombaRombel.add(kataPertama + kodeStatus);
             }
         }
 
@@ -190,7 +189,7 @@ public class Main {
         int lebarLomba = 40;
         List<String[]> baris = new ArrayList<>();
         String angkatanSebelumnya = "";
-        for (Map.Entry<String, Map<String, Integer>> entry : rombelTerdaftar.entrySet()) {
+        for (Map.Entry<String, List<String>> entry : rombelTerdaftar.entrySet()) {
             String namaRombel = entry.getKey();
             String label = namaRombel;
             String[] bagian = namaRombel.split("(?i)\\s*-\\s*ROMBEL\\s*", 2);
@@ -205,13 +204,7 @@ public class Main {
             } else {
                 angkatanSebelumnya = "";
             }
-            List<String> itemLomba = new ArrayList<>();
-            for (Map.Entry<String, Integer> lc : entry.getValue().entrySet()) {
-                String[] parts = lc.getKey().split("\\|", 2);
-                String jumlah = lc.getValue() > 1 ? " x" + lc.getValue() : "";
-                itemLomba.add(parts[0] + "[" + parts[1] + jumlah + "]");
-            }
-            String daftarId = String.join(", ", itemLomba);
+            String daftarId = String.join(", ", entry.getValue());
             lebarLomba = Math.max(lebarLomba, daftarId.length());
             baris.add(new String[]{label, daftarId});
         }
@@ -308,31 +301,40 @@ public class Main {
 
     private static void verifikasiPembayaranPanitia() {
         IO.println("\n--- [VERIFIKASI PEMBAYARAN PANITIA] ---");
+        IO.println("(Ketik 'exit' kapan saja untuk membatalkan)");
         Panitia panitia = new Panitia("PNT-01", "Fauzan Fahmi Basyir", "panitia123", "Bendahara");
-        IO.print("Masukkan Password Panitia (default: panitia123): ");
-        if (!panitia.login(scanner.nextLine().trim())) {
-            IO.println("[Gagal] Password panitia salah!");
-            return;
-        }
-
-        if (service.getSemuaPendaftaran().isEmpty()) {
-            IO.println("Belum ada data pendaftaran.");
-            return;
-        }
-
-        for (Pendaftaran p : service.getSemuaPendaftaran()) {
-            IO.print(String.format("- %s | Rombel: %s (%s) | Total: Rp%,d | Status: %s%n",
-                    p.getIdPendaftaran(), p.getPeserta().getNamaRombel(),
-                    p.getPeserta().getNamaTim(), p.hitungTotalBiaya(), p.getStatusBayar()));
-        }
-
         try {
-            IO.print("\nMasukkan ID Registrasi yang diverifikasi (contoh: REG-001): ");
-            String id = scanner.nextLine().trim();
+            String password = bacaInputDenganExit("Masukkan Password Panitia (default: panitia123): ");
+            if (!panitia.login(password)) {
+                IO.println("[Gagal] Password panitia salah!");
+                return;
+            }
+
+            if (service.getSemuaPendaftaran().isEmpty()) {
+                IO.println("Belum ada data pendaftaran.");
+                return;
+            }
+
+            for (Pendaftaran p : service.getSemuaPendaftaran()) {
+                IO.print(String.format("- %s | Rombel: %s (%s) | Total: Rp%,d | Status: %s%n",
+                        p.getIdPendaftaran(), p.getPeserta().getNamaRombel(),
+                        p.getPeserta().getNamaTim(), p.hitungTotalBiaya(), p.getStatusBayar()));
+            }
+
+            Pendaftaran target;
+            while (true) {
+                String id = bacaInputDenganExit("\nMasukkan ID Registrasi yang diverifikasi (contoh: REG-001): ");
+                try {
+                    target = repository.ambil(id);
+                    break;
+                } catch (IslException e) {
+                    IO.println("[Gagal] " + e.getMessage() + " Silakan coba lagi.");
+                }
+            }
+
             boolean setuju;
             while (true) {
-                IO.print("Setujui pembayaran menjadi LUNAS? (y/n): ");
-                String jawab = scanner.nextLine().trim();
+                String jawab = bacaInputDenganExit("Setujui pembayaran menjadi LUNAS? (y/n): ");
                 if ("y".equalsIgnoreCase(jawab)) {
                     setuju = true;
                     break;
@@ -343,8 +345,10 @@ public class Main {
                 IO.println("[Peringatan] Pilihan tidak valid! Ketik y atau n.");
             }
 
-            service.verifikasiPembayaran(id, setuju);
-            IO.println("[Sukses] Status registrasi " + id + " diperbarui!");
+            service.verifikasiPembayaran(target.getIdPendaftaran(), setuju);
+            IO.println("[Sukses] Status registrasi " + target.getIdPendaftaran() + " diperbarui!");
+        } catch (BatalPendaftaranException e) {
+            IO.println("\n[Batal] Proses verifikasi pembayaran dibatalkan.");
         } catch (IslException e) {
             IO.println("[Gagal] " + e.getMessage());
         }

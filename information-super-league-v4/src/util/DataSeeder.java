@@ -34,7 +34,7 @@ public class DataSeeder {
 
                 {"2024 - Rombel 2", "Nadia", "fahri bilang nama timnya stigmaboy aja dan kita setuju", 5, true, true},
                 {"2025 - Rombel 2", "Salsa", "WiWokDeTokNotOnleTokDeTok", 5, true, false},
-                {"2026 - Rombel 2", "Tari", "Doa Ibu & Bismillah ACC Skripsi", 5, true, true},
+                {"2026 - Rombel 2", "Tari", "Bismillah ACC Skripsi", 5, true, true},
 
                 {"2024 - Rombel 1", "Bima", "Garuda FC", 0, false, true},
                 {"2025 - Rombel 1", "Raka", "Elang Futsal", 0, true, false},
