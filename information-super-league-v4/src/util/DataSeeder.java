@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class DataSeeder {
 
-    public static int inisialisasi(List<CabangLomba> daftarLomba, PendaftaranService service) {
+    public static int inisialisasi(List<CabangLomba> daftarLomba, PendaftaranService service, boolean pakaiSeedPeserta) {
         daftarLomba.add(new CabangLomba("L01", "Futsal (5 Pemain + 5 Cadangan)", 80000, 6));
         daftarLomba.add(new CabangLomba("L02", "Badminton (2 Putra + 2 Putri)", 40000, 6));
         daftarLomba.add(new CabangLomba("L03", "Mobile Legends (5 Pemain)", 50000, 6));
@@ -23,6 +23,10 @@ public class DataSeeder {
         daftarLomba.add(new CabangLomba("L05", "Hackathon (1-5 Orang)", 40000, 6));
         daftarLomba.add(new CabangLomba("L06", "Capture The Flag / CTF (3 Orang)", 20000, 6));
         daftarLomba.add(new CabangLomba("L07", "Crimping Kabel (1 Orang)", 10000, 6));
+
+        if (!pakaiSeedPeserta) {
+            return 1;
+        }
 
         try {
             Object[][] dataAwal = {

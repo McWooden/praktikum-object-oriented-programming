@@ -84,7 +84,10 @@ public class PendaftaranService {
         }
     }
 
-    private void pulihkanKuotaLomba(Pendaftaran pendaftaran) {
+    public void pulihkanKuotaLomba(Pendaftaran pendaftaran) {
+        if (pendaftaran == null) {
+            return;
+        }
         for (CabangLomba lomba : pendaftaran.getDaftarLombaDipilih()) {
             lomba.pulihkanKuota();
         }

@@ -14,7 +14,6 @@ import util.MenuView;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -30,7 +29,8 @@ public class Main {
     private static int regCounter = 1;
 
     void main() {
-        regCounter = DataSeeder.inisialisasi(daftarLomba, service);
+        boolean pakaiSeed = tanyaPakaiSeed();
+        regCounter = DataSeeder.inisialisasi(daftarLomba, service, pakaiSeed);
 
         boolean berjalan = true;
         while (berjalan) {
@@ -61,28 +61,14 @@ public class Main {
         }
     }
 
-    private static void tampilkanMenu() {
-        IO.println("\n==================================================");
-        IO.println("\u001B[0;97m▄▓▀▀▄\u001B[0;37m              \u001B[0;97m▄▄▄▄▄\u001B[0;37m       \u001B[0m");
-        IO.println("\u001B[0;97m▀▀▀▀▀\u001B[0;37m \u001B[0;97m▄▄▄▓█▀▀█▓█▓█\u001B[0;37m \u001B[0;97m█▓\u001B[0;97;47m▀\u001B[0;97m██\u001B[0;37m       \u001B[0m");
-        IO.println("\u001B[0;97;47m▓\u001B[0;97m█\u001B[0;97;47m▀▀▓\u001B[0;37m \u001B[0;97;47m▄█▀▀▓\u001B[0;37m  \u001B[0;97;47m▒▀▀▀▓\u001B[0;37m \u001B[0;97;47m▓\u001B[0;97m█\u001B[0;97;47m▀▀▓\u001B[0;37m       \u001B[0m");
-        IO.println("\u001B[0;97;47m▒\u001B[0;37m██\u001B[0;97;47m▄▒\u001B[0;37m \u001B[0;97;47m▓\u001B[0;37m█\u001B[0;97;47m▀\u001B[0;37m█\u001B[0;97;47m▒\u001B[0;37m▄       \u001B[0;97;47m▒\u001B[0;37m██\u001B[0;97;47m▄▒\u001B[0;37m       \u001B[0m");
-        IO.println("\u001B[0;37m▀▀██▌  ▀██████▀▀▀▄ ▀▀██▌       \u001B[0m");
-        IO.println("\u001B[0;94;44m░\u001B[0;34m█▄▄█\u001B[0;37m       ▀\u001B[0;34m▄▄██▄\u001B[0;37m \u001B[0;94;44m░\u001B[0;34m█▄▄\u001B[0;37m        \u001B[0m");
-        IO.println("\u001B[0;94;44m▒▄\u001B[0;34m█\u001B[0;94;44m▀▐\u001B[0;37m \u001B[0;34m▐\u001B[0;94;44m▀\u001B[0;34m█\u001B[0;94;44m▄▓\u001B[0;37m  \u001B[0;94;44m▒\u001B[0;34m██\u001B[0;94;44m▀▒\u001B[0;37m \u001B[0;94;44m▒▄\u001B[0;34m█\u001B[0;94;44m▀\u001B[0;34m▌\u001B[0;37m  \u001B[0;34m▐█\u001B[0;94;44m▄▄\u001B[0;34m▌\u001B[0m");
-        IO.println("\u001B[0;94;44m▓\u001B[0;94m██\u001B[0;94;44m▌▐\u001B[0;37m \u001B[0;94;44m█▌▄▓\u001B[0;94m█\u001B[0;37m  \u001B[0;94;44m▓\u001B[0;94m█\u001B[0;94;44m▄▄▓\u001B[0;37m \u001B[0;94;44m▓\u001B[0;94m██\u001B[0;94;44m▌▐\u001B[0;37m  \u001B[0;94;44m▓▐▓\u001B[0;94m█\u001B[0;94;44m▓\u001B[0m");
-        IO.println("\u001B[0;94m██\u001B[0;94;44m▀\u001B[0;94m██\u001B[0;37m \u001B[0;94m▓████▄▄██\u001B[0;94;44m▄\u001B[0;94m█▀\u001B[0;37m \u001B[0;94m▀█\u001B[0;94;44m▀\u001B[0;94m██▄▄█\u001B[0;94;44m▄\u001B[0;94m██▀\u001B[0m");
-        IO.println("Siap tanding di Information Super League?");
-        IO.println("1. Lihat Daftar 7 Cabang Lomba & Kuota");
-        IO.println("2. Daftarkan Tim Perwakilan Rombel (Fitur 1)");
-        long jumlahPending = service.getSemuaPendaftaran().stream()
-                .filter(p -> "PENDING".equals(p.getStatusBayar()))
-                .count();
-        IO.println("3. Verifikasi Pembayaran Panitia (" + jumlahPending + " Pending)");
-        IO.println("4. Lihat Daftar Peserta per Cabang Lomba");
-        IO.println("5. Lihat Ringkasan Transaksi & Total Kas Lunas");
-        IO.println("0. Keluar");
-        IO.println("==================================================");
+    private static boolean tanyaPakaiSeed() {
+        while (true) {
+            IO.print("Muat data awal (seed) peserta? (y/n): ");
+            String jawab = scanner.nextLine().trim();
+            if ("y".equalsIgnoreCase(jawab)) return true;
+            if ("n".equalsIgnoreCase(jawab)) return false;
+            IO.println("[Peringatan] Ketik y atau n.");
+        }
     }
 
     private static void lihatDaftarLomba() {
@@ -112,11 +98,7 @@ public class Main {
             isiPilihanLomba(pendaftaran, isBundling);
             prosesPembayaranDanSimpan(pendaftaran);
         } catch (BatalPendaftaranException e) {
-            if (pendaftaran != null) {
-                for (CabangLomba l : pendaftaran.getDaftarLombaDipilih()) {
-                    l.pulihkanKuota();
-                }
-            }
+            service.pulihkanKuotaLomba(pendaftaran);
             IO.println("\n[Batal] Proses pendaftaran tim dibatalkan.");
         } catch (IslException | IllegalArgumentException e) {
             IO.println("\n[Gagal] " + e.getMessage());
@@ -220,16 +202,20 @@ public class Main {
         IO.println("*Catatan: [L] Lunas (terkunci), [P] Pending (jika 1 LUNAS, pending lain terhapus).");
     }
 
+    private static boolean pilihDuaOpsi(String prompt, String opsiTrue, String opsiFalse, String pesanSalah) {
+        while (true) {
+            String input = bacaInputDenganExit(prompt);
+            if (opsiTrue.equalsIgnoreCase(input)) return true;
+            if (opsiFalse.equalsIgnoreCase(input)) return false;
+            IO.println("[Peringatan] " + pesanSalah);
+        }
+    }
+
     private static boolean pilihSkemaBundling() {
         IO.println("\nPilih Skema Pendaftaran:");
         IO.println("1. Cabang Lomba Satuan");
         IO.println("2. Paket Bundling Rombel (Rp250.000 - Semua Lomba)");
-        while (true) {
-            String pilihan = bacaInputDenganExit("Pilihan (1/2): ");
-            if ("1".equals(pilihan)) return false;
-            if ("2".equals(pilihan)) return true;
-            IO.println("[Peringatan] Pilihan tidak valid! Masukkan 1 atau 2.");
-        }
+        return pilihDuaOpsi("Pilihan (1/2): ", "2", "1", "Pilihan tidak valid! Masukkan 1 atau 2.");
     }
 
     private static void isiPilihanLomba(Pendaftaran pendaftaran, boolean isBundling)
@@ -261,11 +247,8 @@ public class Main {
                 IO.println("[Peringatan] Minimal pilih 1 cabang lomba terlebih dahulu.");
                 continue;
             }
-            while (true) {
-                String lanjut = bacaInputDenganExit("Tambah cabang lomba lain? (y/n): ");
-                if ("y".equalsIgnoreCase(lanjut)) break;
-                if ("n".equalsIgnoreCase(lanjut)) return;
-                IO.println("[Peringatan] Ketik y atau n.");
+            if (!pilihDuaOpsi("Tambah cabang lomba lain? (y/n): ", "y", "n", "Ketik y atau n.")) {
+                return;
             }
         }
     }
@@ -276,18 +259,10 @@ public class Main {
         IO.println("1. Transfer DANA (085809128734 a.n. Nabila)");
         IO.println("2. Tunai / Cash (Panitia: Fauzan)");
 
-        Pembayaran metode;
-        while (true) {
-            String pilBayar = bacaInputDenganExit("Pilih metode (1/2): ");
-            if ("1".equals(pilBayar)) {
-                metode = new BayarDana();
-                break;
-            } else if ("2".equals(pilBayar)) {
-                metode = new BayarTunai();
-                break;
-            }
-            IO.println("[Peringatan] Metode tidak valid! Pilih 1 (DANA) atau 2 (Tunai).");
-        }
+        Pembayaran metode = pilihDuaOpsi(
+                "Pilih metode (1/2): ", "1", "2", "Metode tidak valid! Pilih 1 (DANA) atau 2 (Tunai).")
+                ? new BayarDana()
+                : new BayarTunai();
         String bukti = bacaTeksWajib("Masukkan Nomor Referensi / Bukti Bayar: ");
 
         if (service.daftarkanPeserta(pendaftaran, metode, bukti)) {
@@ -332,18 +307,8 @@ public class Main {
                 }
             }
 
-            boolean setuju;
-            while (true) {
-                String jawab = bacaInputDenganExit("Setujui pembayaran menjadi LUNAS? (y/n): ");
-                if ("y".equalsIgnoreCase(jawab)) {
-                    setuju = true;
-                    break;
-                } else if ("n".equalsIgnoreCase(jawab)) {
-                    setuju = false;
-                    break;
-                }
-                IO.println("[Peringatan] Pilihan tidak valid! Ketik y atau n.");
-            }
+            boolean setuju = pilihDuaOpsi(
+                    "Setujui pembayaran menjadi LUNAS? (y/n): ", "y", "n", "Pilihan tidak valid! Ketik y atau n.");
 
             service.verifikasiPembayaran(target.getIdPendaftaran(), setuju);
             IO.println("[Sukses] Status registrasi " + target.getIdPendaftaran() + " diperbarui!");

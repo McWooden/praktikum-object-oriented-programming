@@ -1,7 +1,5 @@
 package payment;
 
-import model.user.Panitia;
-
 public class BayarTunai implements Pembayaran {
     private String penerima = "Fauzan";
 
