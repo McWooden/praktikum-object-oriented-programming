@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Diagram — Information Super League v4</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .diagram-wrap {
+      width: 100%;
+      max-width: 1380px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .cls-stereo {
+      font-size: 10px;
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .cls-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cls-pkg {
+      font-size: 9.5px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .cls-member {
+      font-size: 10.5px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      fill: #1e293b;
+    }
+
+    .rel-label {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 1380 900" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+          <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.12" />
+        </filter>
+
+        <!-- Open arrow (dependency / association) -->
+        <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#475569" stroke-width="1.8" />
+        </marker>
+
+        <marker id="arrow-tomato" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="tomato" stroke-width="1.8" />
+        </marker>
+
+        <!-- Hollow triangle (inheritance / realization) -->
+        <marker id="tri-orange" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 z" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        </marker>
+
+        <!-- Composition diamond (filled) -->
+        <marker id="diamond-filled" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+          <path d="M 1 5 L 7 1.5 L 13 5 L 7 8.5 z" fill="#059669" />
+        </marker>
+
+        <!-- Aggregation diamond (hollow) -->
+        <marker id="diamond-hollow" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+          <path d="M 1 5 L 7 1.5 L 13 5 L 7 8.5 z" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+        </marker>
+      </defs>
+
+      <!-- ================= TOP ROW: ENTRY, UTIL, EXCEPTION ================= -->
+
+      <!-- MenuView -->
+      <g filter="url(#shadow)">
+        <rect x="24" y="28" width="235" height="96" rx="12" fill="#ffffff" stroke="royalblue" stroke-width="1.8" />
+        <path d="M 24 40 Q 24 28 36 28 L 247 28 Q 259 28 259 40 L 259 68 L 24 68 Z" fill="royalblue" />
+        <text x="141.5" y="46" text-anchor="middle" fill="#ffffff" class="cls-name">MenuView</text>
+        <text x="141.5" y="60" text-anchor="middle" fill="#dbeafe" class="cls-pkg">util (helper)</text>
+        <line x1="24" y1="86" x2="259" y2="86" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="36" y="107" class="cls-member">+ tampilkanMenu(long) : void</text>
+      </g>
+
+      <!-- Main -->
+      <g filter="url(#shadow)">
+        <rect x="330" y="28" width="335" height="176" rx="12" fill="#ffffff" stroke="royalblue" stroke-width="1.8" />
+        <path d="M 330 40 Q 330 28 342 28 L 653 28 Q 665 28 665 40 L 665 68 L 330 68 Z" fill="royalblue" />
+        <text x="497.5" y="46" text-anchor="middle" fill="#ffffff" class="cls-name">Main</text>
+        <text x="497.5" y="60" text-anchor="middle" fill="#dbeafe" class="cls-pkg">(default entry point • Java 25)</text>
+        <text x="342" y="85" class="cls-member">- daftarLomba : ArrayList&lt;CabangLomba&gt;</text>
+        <text x="342" y="100" class="cls-member">- repository : PendaftaranRepository</text>
+        <text x="342" y="115" class="cls-member">- service : PendaftaranService</text>
+        <text x="342" y="130" class="cls-member">- regCounter : int</text>
+        <line x1="330" y1="139" x2="665" y2="139" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="342" y="156" class="cls-member">~ main() : void</text>
+        <text x="342" y="171" class="cls-member">- daftarkanTimRombel() / setupDataSeed()</text>
+        <text x="342" y="186" class="cls-member">- verifikasiPembayaranPanitia() : void</text>
+      </g>
+
+      <!-- DataSeeder -->
+      <g filter="url(#shadow)">
+        <rect x="740" y="28" width="270" height="106" rx="12" fill="#ffffff" stroke="royalblue" stroke-width="1.8" />
+        <path d="M 740 40 Q 740 28 752 28 L 998 28 Q 1010 28 1010 40 L 1010 68 L 740 68 Z" fill="royalblue" />
+        <text x="875" y="46" text-anchor="middle" fill="#ffffff" class="cls-name">DataSeeder</text>
+        <text x="875" y="60" text-anchor="middle" fill="#dbeafe" class="cls-pkg">util (helper)</text>
+        <line x1="740" y1="86" x2="1010" y2="86" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="752" y="104" class="cls-member">+ inisialisasi(List, Service,</text>
+        <text x="752" y="119" class="cls-member">    boolean pakaiSeed) : int</text>
+      </g>
+
+      <!-- IslException -->
+      <g filter="url(#shadow)">
+        <rect x="1085" y="28" width="270" height="122" rx="12" fill="#ffffff" stroke="tomato" stroke-width="1.8" />
+        <path d="M 1085 40 Q 1085 28 1097 28 L 1343 28 Q 1355 28 1355 40 L 1355 68 L 1085 68 Z" fill="tomato" />
+        <text x="1220" y="46" text-anchor="middle" fill="#ffffff" class="cls-name">IslException</text>
+        <text x="1220" y="60" text-anchor="middle" fill="#fee2e2" class="cls-pkg">exception (extends Exception)</text>
+        <text x="1097" y="85" class="cls-member">- serialVersionUID : long</text>
+        <line x1="1085" y1="95" x2="1355" y2="95" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="1097" y="113" class="cls-member">+ IslException(String)</text>
+        <text x="1097" y="128" class="cls-member">+ IslException(String, Throwable)</text>
+      </g>
+
+      <!-- ================= MIDDLE ROW: SERVICE, REPOSITORY, MODELS ================= -->
+
+      <!-- PendaftaranService -->
+      <g filter="url(#shadow)">
+        <rect x="24" y="254" width="320" height="186" rx="12" fill="#ffffff" stroke="royalblue" stroke-width="1.8" />
+        <path d="M 24 266 Q 24 254 36 254 L 332 254 Q 344 254 344 266 L 344 294 L 24 294 Z" fill="royalblue" />
+        <text x="184" y="272" text-anchor="middle" fill="#ffffff" class="cls-name">PendaftaranService</text>
+        <text x="184" y="286" text-anchor="middle" fill="#dbeafe" class="cls-pkg">service</text>
+        <text x="36" y="311" class="cls-member">- repository : PendaftaranRepository</text>
+        <line x1="24" y1="321" x2="344" y2="321" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="36" y="339" class="cls-member">+ daftarkanPeserta(Pendaftaran,</text>
+        <text x="36" y="353" class="cls-member">    Pembayaran, String) : boolean</text>
+        <text x="36" y="369" class="cls-member">+ verifikasiPembayaran(String, boolean)</text>
+        <text x="36" y="385" class="cls-member">+ pulihkanKuotaLomba(Pendaftaran)</text>
+        <text x="36" y="401" class="cls-member">+ hitungTotalKasLunas() : int</text>
+        <text x="36" y="417" class="cls-member">+ rekapJumlahTimPerLomba() : Map</text>
+        <text x="36" y="431" class="cls-member">- hapusPendingRombelLainnya(Pendaftaran)</text>
+      </g>
+
+      <!-- PendaftaranRepository -->
+      <g filter="url(#shadow)">
+        <rect x="394" y="254" width="305" height="186" rx="12" fill="#ffffff" stroke="#00c853" stroke-width="1.8" />
+        <path d="M 394 266 Q 394 254 406 254 L 687 254 Q 699 254 699 266 L 699 294 L 394 294 Z" fill="springgreen" />
+        <text x="546.5" y="272" text-anchor="middle" fill="#064e3b" class="cls-name">PendaftaranRepository</text>
+        <text x="546.5" y="286" text-anchor="middle" fill="#065f46" class="cls-pkg">repository</text>
+        <text x="406" y="311" class="cls-member">- penyimpanan : Map&lt;String, Pendaftaran&gt;</text>
+        <line x1="394" y1="321" x2="699" y2="321" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="406" y="339" class="cls-member">+ simpan(Pendaftaran) : void</text>
+        <text x="406" y="355" class="cls-member">+ ambil(String) : Pendaftaran</text>
+        <text x="406" y="371" class="cls-member">+ hapus(String) / kosongkan()</text>
+        <text x="406" y="387" class="cls-member">+ semua() : List&lt;Pendaftaran&gt;</text>
+        <text x="406" y="403" class="cls-member">+ sudahTerdaftarRombelPadaLomba(...)</text>
+        <text x="406" y="419" class="cls-member">+ sudahTerdaftarLunasPadaLomba(...)</text>
+      </g>
+
+      <!-- Pendaftaran -->
+      <g filter="url(#shadow)">
+        <rect x="748" y="228" width="315" height="244" rx="12" fill="#ffffff" stroke="#00c853" stroke-width="1.8" />
+        <path d="M 748 240 Q 748 228 760 228 L 1051 228 Q 1063 228 1063 240 L 1063 268 L 748 268 Z" fill="springgreen" />
+        <text x="905.5" y="246" text-anchor="middle" fill="#064e3b" class="cls-name">Pendaftaran</text>
+        <text x="905.5" y="260" text-anchor="middle" fill="#065f46" class="cls-pkg">model.transaksi</text>
+        <text x="760" y="285" class="cls-member">+ HARGA_PAKET_BUNDLING = 250000</text>
+        <text x="760" y="300" class="cls-member">- idPendaftaran : String</text>
+        <text x="760" y="315" class="cls-member">- peserta : PerwakilanRombel</text>
+        <text x="760" y="330" class="cls-member">- daftarLombaDipilih : Set&lt;CabangLomba&gt;</text>
+        <text x="760" y="345" class="cls-member">- paketBundling : boolean</text>
+        <text x="760" y="360" class="cls-member">- metodeBayar / buktiBayar / statusBayar</text>
+        <line x1="748" y1="370" x2="1063" y2="370" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="760" y="388" class="cls-member">+ tambahLomba(CabangLomba) : boolean</text>
+        <text x="760" y="404" class="cls-member">+ hitungTotalBiaya() : int</text>
+        <text x="760" y="420" class="cls-member">+ setPembayaran(String, String) : void</text>
+        <text x="760" y="436" class="cls-member">+ verifikasi(boolean) : void</text>
+        <text x="760" y="452" class="cls-member">+ displayTransaksi() : void</text>
+      </g>
+
+      <!-- CabangLomba -->
+      <g filter="url(#shadow)">
+        <rect x="1108" y="254" width="247" height="196" rx="12" fill="#ffffff" stroke="#00c853" stroke-width="1.8" />
+        <path d="M 1108 266 Q 1108 254 1120 254 L 1343 254 Q 1355 254 1355 266 L 1355 294 L 1108 294 Z" fill="springgreen" />
+        <text x="1231.5" y="272" text-anchor="middle" fill="#064e3b" class="cls-name">CabangLomba</text>
+        <text x="1231.5" y="286" text-anchor="middle" fill="#065f46" class="cls-pkg">model.lomba</text>
+        <text x="1120" y="311" class="cls-member">- idLomba : String</text>
+        <text x="1120" y="326" class="cls-member">- namaLomba : String</text>
+        <text x="1120" y="341" class="cls-member">- biaya : int</text>
+        <text x="1120" y="356" class="cls-member">- kuota : int</text>
+        <line x1="1108" y1="366" x2="1355" y2="366" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="1120" y="384" class="cls-member">+ kurangiKuota() : void</text>
+        <text x="1120" y="400" class="cls-member">+ pulihkanKuota() : void</text>
+        <text x="1120" y="416" class="cls-member">+ displayInfo() : void</text>
+        <text x="1120" y="432" class="cls-member">+ equals() / hashCode()</text>
+      </g>
+
+      <!-- ================= BOTTOM ROW: PAYMENT & USER HIERARCHY ================= -->
+
+      <!-- Pembayaran (Interface) -->
+      <g filter="url(#shadow)">
+        <rect x="64" y="534" width="245" height="106" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 64 546 Q 64 534 76 534 L 297 534 Q 309 534 309 546 L 309 582 L 64 582 Z" fill="darkorange" />
+        <text x="186.5" y="550" text-anchor="middle" fill="#fff7ed" class="cls-stereo">&lt;&lt;interface&gt;&gt;</text>
+        <text x="186.5" y="566" text-anchor="middle" fill="#ffffff" class="cls-name">Pembayaran</text>
+        <text x="186.5" y="578" text-anchor="middle" fill="#ffedd5" class="cls-pkg">payment</text>
+        <text x="76" y="604" class="cls-member">+ prosesBayar(int) : boolean</text>
+        <text x="76" y="620" class="cls-member">+ getNamaMetode() : String</text>
+      </g>
+
+      <!-- BayarDana -->
+      <g filter="url(#shadow)">
+        <rect x="24" y="718" width="225" height="122" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 24 730 Q 24 718 36 718 L 237 718 Q 249 718 249 730 L 249 758 L 24 758 Z" fill="darkorange" />
+        <text x="136.5" y="736" text-anchor="middle" fill="#ffffff" class="cls-name">BayarDana</text>
+        <text x="136.5" y="750" text-anchor="middle" fill="#ffedd5" class="cls-pkg">payment</text>
+        <text x="36" y="775" class="cls-member">- nomorTujuan : String</text>
+        <text x="36" y="790" class="cls-member">- atasNama : String</text>
+        <line x1="24" y1="800" x2="249" y2="800" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="36" y="817" class="cls-member">+ prosesBayar(int) : boolean</text>
+        <text x="36" y="832" class="cls-member">+ getNamaMetode() : String</text>
+      </g>
+
+      <!-- BayarTunai -->
+      <g filter="url(#shadow)">
+        <rect x="274" y="718" width="225" height="122" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 274 730 Q 274 718 286 718 L 487 718 Q 499 718 499 730 L 499 758 L 274 758 Z" fill="darkorange" />
+        <text x="386.5" y="736" text-anchor="middle" fill="#ffffff" class="cls-name">BayarTunai</text>
+        <text x="386.5" y="750" text-anchor="middle" fill="#ffedd5" class="cls-pkg">payment</text>
+        <text x="286" y="775" class="cls-member">- penerima : String</text>
+        <line x1="274" y1="800" x2="499" y2="800" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="286" y="817" class="cls-member">+ prosesBayar(int) : boolean</text>
+        <text x="286" y="832" class="cls-member">+ getNamaMetode() : String</text>
+      </g>
+
+      <!-- Pengguna (Abstract) -->
+      <g filter="url(#shadow)">
+        <rect x="640" y="534" width="265" height="148" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 640 546 Q 640 534 652 534 L 893 534 Q 905 534 905 546 L 905 582 L 640 582 Z" fill="darkorange" />
+        <text x="772.5" y="550" text-anchor="middle" fill="#fff7ed" class="cls-stereo">&lt;&lt;abstract&gt;&gt;</text>
+        <text x="772.5" y="566" text-anchor="middle" fill="#ffffff" class="cls-name">Pengguna</text>
+        <text x="772.5" y="578" text-anchor="middle" fill="#ffedd5" class="cls-pkg">model.user</text>
+        <text x="652" y="600" class="cls-member">- id : String</text>
+        <text x="652" y="615" class="cls-member">- nama : String</text>
+        <text x="652" y="630" class="cls-member">- password : String</text>
+        <line x1="640" y1="639" x2="905" y2="639" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="652" y="656" class="cls-member">+ login(String) : boolean</text>
+        <text x="652" y="671" class="cls-member">+ displayInfo() : void {abstract}</text>
+      </g>
+
+      <!-- Panitia -->
+      <g filter="url(#shadow)">
+        <rect x="556" y="732" width="230" height="114" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 556 744 Q 556 732 568 732 L 774 732 Q 786 732 786 744 L 786 772 L 556 772 Z" fill="darkorange" />
+        <text x="671" y="750" text-anchor="middle" fill="#ffffff" class="cls-name">Panitia</text>
+        <text x="671" y="764" text-anchor="middle" fill="#ffedd5" class="cls-pkg">model.user</text>
+        <text x="568" y="790" class="cls-member">- divisi : String</text>
+        <line x1="556" y1="802" x2="786" y2="802" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="568" y="820" class="cls-member">+ getDivisi() : String</text>
+        <text x="568" y="835" class="cls-member">+ displayInfo() : void</text>
+      </g>
+
+      <!-- PerwakilanRombel -->
+      <g filter="url(#shadow)">
+        <rect x="826" y="732" width="275" height="140" rx="12" fill="#ffffff" stroke="darkorange" stroke-width="1.8" />
+        <path d="M 826 744 Q 826 732 838 732 L 1089 732 Q 1101 732 1101 744 L 1101 772 L 826 772 Z" fill="darkorange" />
+        <text x="963.5" y="750" text-anchor="middle" fill="#ffffff" class="cls-name">PerwakilanRombel</text>
+        <text x="963.5" y="764" text-anchor="middle" fill="#ffedd5" class="cls-pkg">model.user</text>
+        <text x="838" y="789" class="cls-member">- namaRombel : String</text>
+        <text x="838" y="804" class="cls-member">- namaTim : String</text>
+        <text x="838" y="819" class="cls-member">- kontak : String</text>
+        <line x1="826" y1="829" x2="1101" y2="829" stroke="#e2e8f0" stroke-width="1.2" />
+        <text x="838" y="846" class="cls-member">+ getNamaRombel() / getNamaTim()</text>
+        <text x="838" y="861" class="cls-member">+ displayInfo() : void</text>
+      </g>
+
+      <!-- ================= UML RELATIONSHIPS ================= -->
+
+      <!-- Main -> MenuView -->
+      <line x1="330" y1="76" x2="262" y2="76" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-slate)" />
+
+      <!-- Main -> DataSeeder -->
+      <line x1="665" y1="76" x2="737" y2="76" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-slate)" />
+
+      <!-- Main -> PendaftaranService -->
+      <path d="M 390 204 L 390 226 L 184 226 L 184 251" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+
+      <!-- Main -> PendaftaranRepository -->
+      <line x1="546.5" y1="204" x2="546.5" y2="251" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+
+      <!-- DataSeeder -> IslException (throws/catches) -->
+      <line x1="1010" y1="76" x2="1082" y2="76" stroke="tomato" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-tomato)" />
+      <text x="1046" y="68" text-anchor="middle" fill="tomato" class="rel-label">catches</text>
+
+      <!-- PendaftaranService -> PendaftaranRepository -->
+      <line x1="344" y1="345" x2="391" y2="345" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+
+      <!-- PendaftaranRepository ◇-> Pendaftaran (0..*) -->
+      <line x1="699" y1="345" x2="745" y2="345" stroke="#059669" stroke-width="1.8" marker-start="url(#diamond-hollow)" marker-end="url(#arrow-slate)" />
+      <text x="722" y="336" text-anchor="middle" fill="#059669" class="rel-label">0..*</text>
+
+      <!-- Pendaftaran ◆-> CabangLomba (1..7) -->
+      <line x1="1063" y1="345" x2="1105" y2="345" stroke="#059669" stroke-width="1.8" marker-start="url(#diamond-hollow)" marker-end="url(#arrow-slate)" />
+      <text x="1084" y="336" text-anchor="middle" fill="#059669" class="rel-label">1..7</text>
+
+      <!-- CabangLomba -> IslException (throws) -->
+      <line x1="1220" y1="254" x2="1220" y2="153" stroke="tomato" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-tomato)" />
+      <text x="1228" y="206" fill="tomato" class="rel-label">throws</text>
+
+      <!-- PendaftaranService -> Pembayaran (polimorfik) -->
+      <line x1="184" y1="440" x2="184" y2="531" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-slate)" />
+      <text x="192" y="492" fill="#475569" class="rel-label">&lt;&lt;uses&gt;&gt;</text>
+
+      <!-- Pembayaran <|--- BayarDana & BayarTunai -->
+      <path d="M 136.5 718 L 136.5 680 L 186.5 680 L 186.5 643" fill="none" stroke="darkorange" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#tri-orange)" />
+      <path d="M 386.5 718 L 386.5 680 L 186.5 680 L 186.5 643" fill="none" stroke="darkorange" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#tri-orange)" />
+
+      <!-- Pendaftaran ◆-> PerwakilanRombel (1) -->
+      <path d="M 963.5 472 L 963.5 729" fill="none" stroke="#059669" stroke-width="1.8" marker-start="url(#diamond-filled)" marker-end="url(#arrow-slate)" />
+      <text x="973" y="608" fill="#059669" class="rel-label">1</text>
+
+      <!-- Pengguna <|-- Panitia & PerwakilanRombel -->
+      <path d="M 671 732 L 671 706 L 772.5 706 L 772.5 685" fill="none" stroke="darkorange" stroke-width="1.8" marker-end="url(#tri-orange)" />
+      <path d="M 915 732 L 915 706 L 772.5 706 L 772.5 685" fill="none" stroke="darkorange" stroke-width="1.8" marker-end="url(#tri-orange)" />
+    </svg>
+  </div>
+</body>
+</html>

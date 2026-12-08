@@ -40,6 +40,10 @@ public class PendaftaranRepository {
         }
     }
 
+    public void kosongkan() {
+        penyimpanan.clear();
+    }
+
     public List<Pendaftaran> semua() {
         return new ArrayList<>(penyimpanan.values());
     }

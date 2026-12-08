@@ -29,8 +29,7 @@ public class Main {
     private static int regCounter = 1;
 
     void main() {
-        boolean pakaiSeed = tanyaPakaiSeed();
-        regCounter = DataSeeder.inisialisasi(daftarLomba, service, pakaiSeed);
+        regCounter = DataSeeder.inisialisasi(daftarLomba, service, false);
 
         boolean berjalan = true;
         while (berjalan) {
@@ -38,7 +37,7 @@ public class Main {
                     .filter(p -> "PENDING".equals(p.getStatusBayar()))
                     .count();
             MenuView.tampilkanMenu(jumlahPending);
-            IO.print("Pilih opsi menu (0-5): ");
+            IO.print("Pilih opsi menu (0-6): ");
             String pilihan = scanner.nextLine().trim();
 
             switch (pilihan) {
@@ -47,6 +46,7 @@ public class Main {
                 case "3" -> verifikasiPembayaranPanitia();
                 case "4" -> lihatPesertaPerLomba();
                 case "5" -> lihatRekapitulasiKas();
+                case "6" -> setupDataSeed();
                 case "0" -> {
                     IO.println("\nTerima kasih telah menggunakan Sistem Pendaftaran ISL 2026!");
                     berjalan = false;
@@ -61,13 +61,24 @@ public class Main {
         }
     }
 
-    private static boolean tanyaPakaiSeed() {
-        while (true) {
-            IO.print("Muat data awal (seed) peserta? (y/n): ");
-            String jawab = scanner.nextLine().trim();
-            if ("y".equalsIgnoreCase(jawab)) return true;
-            if ("n".equalsIgnoreCase(jawab)) return false;
-            IO.println("[Peringatan] Ketik y atau n.");
+    private static void setupDataSeed() {
+        IO.println("\n--- [SETUP DATA SEED] ---");
+        IO.println("1. Muat Data Seed Awal (Reset & Isi Data Contoh)");
+        IO.println("2. Kosongkan Semua Data Peserta");
+        IO.println("(Ketik 'exit' untuk membatalkan)");
+        try {
+            boolean muatSeed = pilihDuaOpsi(
+                    "Pilihan (1/2): ", "1", "2", "Pilihan tidak valid! Masukkan 1 atau 2.");
+            daftarLomba.clear();
+            repository.kosongkan();
+            regCounter = DataSeeder.inisialisasi(daftarLomba, service, muatSeed);
+            if (muatSeed) {
+                IO.println("[Sukses] Data seed peserta berhasil dimuat ulang.");
+            } else {
+                IO.println("[Sukses] Seluruh data peserta berhasil dikosongkan.");
+            }
+        } catch (BatalPendaftaranException e) {
+            IO.println("\n[Batal] Setup data seed dibatalkan.");
         }
     }
 

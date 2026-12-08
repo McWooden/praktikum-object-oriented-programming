@@ -22,6 +22,7 @@ public class MenuView {
         IO.println("3. Verifikasi Pembayaran Panitia (" + jumlahPending + " Pending)");
         IO.println("4. Lihat Daftar Peserta per Cabang Lomba");
         IO.println("5. Lihat Ringkasan Transaksi & Total Kas Lunas");
+        IO.println("6. Setup Data Seed (Muat / Kosongkan Peserta)");
         IO.println("0. Keluar");
         IO.println("==================================================");
     }
