@@ -17,6 +17,27 @@ Dokumentasi inventaris lengkap penerapan konsep Pemrograman Berorientasi Objek (
 
 ---
 
+## Daftar Lengkap Class & Interface (14 File: 13 Class + 1 Interface)
+
+| No | Class / Interface | Jenis / Package | Hubungan dengan Class Lain |
+| :-: | :--- | :--- | :--- |
+| 1 | `Main` | `class` *(default)* | Entry point CLI yang mengoordinasikan `MenuView`, `DataSeeder`, `PendaftaranService`, dan `PendaftaranRepository`. |
+| 2 | `MenuView` | `class` (`util`) | Helper stateless yang dipanggil `Main` untuk menampilkan header dan daftar menu utama. |
+| 3 | `DataSeeder` | `class` (`util`) | Helper yang dipanggil `Main` untuk mengisi 7 `CabangLomba` dan data awal `Pendaftaran` lewat `PendaftaranService`. |
+| 4 | `Pengguna` | `abstract class` (`model.user`) | Kelas induk abstrak yang diwarisi oleh `Panitia` dan `PerwakilanRombel` untuk menyatukan atribut akun dan kontrak `displayInfo()`. |
+| 5 | `Panitia` | `class` (`model.user`) | Subclass `Pengguna` yang dipakai `Main` untuk autentikasi verifikasi pembayaran. |
+| 6 | `PerwakilanRombel` | `class` (`model.user`) | Subclass `Pengguna` yang dimiliki oleh `Pendaftaran` (komposisi 1:1) sebagai identitas tim peserta. |
+| 7 | `CabangLomba` | `class` (`model.lomba`) | Merepresentasikan cabang lomba beserta kuotanya yang diagregasi oleh `Pendaftaran` (`1..7`) dan melempar `IslException` saat kuota habis. |
+| 8 | `Pendaftaran` | `class` (`model.transaksi`) | Entitas transaksi yang menghubungkan `PerwakilanRombel`, `Set<CabangLomba>`, dan status pembayaran sebelum disimpan ke `PendaftaranRepository`. |
+| 9 | `Pembayaran` | `interface` (`payment`) | Kontrak metode pembayaran yang diimplementasikan oleh `BayarDana` dan `BayarTunai` serta dipanggil secara polimorfik oleh `PendaftaranService`. |
+| 10 | `BayarDana` | `class` (`payment`) | Implementasi `Pembayaran` untuk skema transfer DANA. |
+| 11 | `BayarTunai` | `class` (`payment`) | Implementasi `Pembayaran` untuk skema pembayaran tunai. |
+| 12 | `PendaftaranService` | `class` (`service`) | Layer logika bisnis yang memvalidasi `Pendaftaran`, memanggil `Pembayaran`, memulihkan kuota `CabangLomba`, dan menyimpan data ke `PendaftaranRepository`. |
+| 13 | `PendaftaranRepository` | `class` (`repository`) | Layer penyimpanan in-memory (`LinkedHashMap`) yang menyimpan dan mencari objek `Pendaftaran` untuk `PendaftaranService` dan `Main`. |
+| 14 | `IslException` | `class` (`exception`) | Turunan `Exception` untuk menangani error aturan bisnis yang dilempar oleh `CabangLomba`, `PendaftaranService`, dan `PendaftaranRepository`. |
+
+---
+
 ## 1. Abstract Class (1 Class)
 
 Hanya ada **1 abstract class**, yaitu `Pengguna` di `src/model/user/Pengguna.java`, dengan **1 abstract method** `displayInfo()` dan method konkret `login(String)`.
